@@ -1,437 +1,210 @@
 <div align="center">
 
-<img src="screenshots/hero-banner.png" alt="AI-Powered Accident Detection Banner" width="100%">
+<img src="docs/screenshots/01-command-center.png" alt="AI Road Guard — Command Center" width="100%">
 
-# 🚨 AI-Powered Accident Detection & Emergency Alert System
+# AI ROAD GUARD
+### Intelligent Road Safety & Traffic Surveillance Platform
 
-**An intelligent, real-time computer vision platform for automated road accident identification and rapid emergency response.**
+**A full-stack computer vision and traffic intelligence command platform powered by FastAPI, YOLOv8, SQLite, ReportLab, Cloudinary, and React.**
 
-[![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://python.org)
-[![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white)](https://pytorch.org/)
+[![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://python.org)
+[![PyTorch](https://img.shields.io/badge/PyTorch-YOLOv8-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white)](https://pytorch.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)](https://reactjs.org/)
+[![React](https://img.shields.io/badge/React-19-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)](https://reactjs.org/)
+[![Vite](https://img.shields.io/badge/Vite-8-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vitejs.dev/)
 [![OpenCV](https://img.shields.io/badge/OpenCV-5C3EE8?style=for-the-badge&logo=opencv&logoColor=white)](https://opencv.org/)
-[![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)](https://www.docker.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](https://opensource.org/licenses/MIT)
 
 ---
 
 </div>
 
-## 📖 2. Project Introduction
+## Overview
 
-The **AI-Powered Accident Detection and Emergency Alert System** is an enterprise-grade surveillance and monitoring platform designed to analyze CCTV video streams in real-time. By leveraging state-of-the-art Deep Learning and Computer Vision techniques, the system identifies vehicular accidents with high precision, instantly triggering an automated emergency response pipeline.
+**AI Road Guard** transforms road footage inspection, vehicle detection, incident logging, and emergency alerting into a unified smart-city transportation command platform.
 
-## 📊 3. Executive Summary
+Built on a dual-model **YOLOv8** backend (`weights/best.pt` + `yolov8n.pt`) and a 10-workspace **React 19 + Vite** frontend, all KPIs, incident feeds, analytics charts, evidence archives, PDF reports, and system health indicators are driven strictly by real backend state and SQLite records (`backend/accidents.db`).
 
-Road traffic accidents remain a critical global safety challenge where response time directly correlates with survival rates. This project introduces a highly scalable, event-driven architecture that dramatically reduces incident reporting latency. Upon detecting an accident, the system autonomously captures visual evidence, archives it securely in the cloud, logs the event for auditing, and dispatches immediate WhatsApp alerts to emergency services via Twilio, all while providing a real-time monitoring dashboard for dispatchers.
+---
 
-## ❗ 4. Problem Statement
+## Implemented Workspaces & Features
 
-Traditional traffic monitoring relies heavily on manual human observation, which is prone to fatigue, delays, and oversight. When an accident occurs:
-- Incident reporting is often delayed.
-- Emergency responders lack immediate context or visual evidence of the scene.
-- Critical minutes are lost in dispatch operations, potentially resulting in fatalities.
+1. **Command Center**: Cinematic highway surveillance hero, real-time telemetry summary, 5 SQLite-backed KPI cards with trend sparklines, stored surveillance frame preview with live YOLOv8 bounding-box overlays, recent incident feed, traffic overview charts, and live system health gauges.
+2. **Live Surveillance**: CCTV-inspired video workspace supporting stored footage (`backend/uploads/`), YOLOv8 annotated outputs (`backend/runs/`), local video files, and authorized browser camera feeds with `<canvas>` bounding-box overlays, adjustable confidence threshold, playback speed controls, frame scanning, and fullscreen mode.
+3. **Accident Detection**: Drag-and-drop road video/image ingestion, format validation, preview player, configurable YOLOv8 confidence threshold, opt-in Twilio WhatsApp alert toggle (disabled by default until explicitly enabled), real inference execution via `POST /upload-video`, bounding-box evidence preview, and instant PDF report download.
+4. **Video Analytics**: Synchronized video playback paired with OpenCV + YOLOv8 frame-sampled detection timelines (`GET /api/video-analytics/{id}`), vehicle category distributions, and clickable timestamp pills.
+5. **Incident Management & Emergency Notifications**: Searchable, filterable, sortable incident ledger (`GET /api/incidents`), rich `IncidentDetailModal` with evidence frame, video preview, and ReportLab PDF links, plus a dedicated **Emergency Notifications** timeline showing Twilio WhatsApp delivery statuses, SIDs, and error diagnostics.
+6. **Traffic Intelligence**: Interactive Recharts dashboards aggregating daily analysis trends, vehicle category appearances, recorded confidence histograms, and detection outcomes from SQLite.
+7. **Evidence Archive**: Filterable gallery of captured evidence frames stored in `backend/screenshots/` with modal inspection and direct PDF report links.
+8. **Reports & Analytics**: One-click ReportLab system summary PDF generation (`GET /api/reports/summary-pdf`), client-side CSV ledger export, and searchable archive of all per-incident PDF reports.
+9. **Model Information**: Live inspection of loaded `weights/best.pt` and `yolov8n.pt` metadata, runtime compute device (`mps` / `cuda` / `cpu`), measured SQLite metrics, and documented training benchmarks clearly separated.
+10. **Settings & Connectivity Diagnostics**: Configurable backend API base URL (`VITE_API_URL` or browser `localStorage`) with live connection verification and environment status for FastAPI, SQLite, Cloudinary, and Twilio (never exposing credentials).
 
-There is a critical need for an automated, low-latency system capable of operating 24/7 to bridge the gap between an accident occurring and the emergency response dispatch.
+---
 
-## 💡 5. Proposed Solution
+## System Architecture
 
-This project solves the latency and oversight in accident reporting by implementing a robust Edge-to-Cloud AI pipeline:
-1. **Real-Time Edge Inference:** Continuously processes live CCTV footage using an optimized YOLO object detection model.
-2. **Automated Evidence Collection:** Extracts high-resolution frames of the accident scene.
-3. **Cloud Integration:** Uploads evidence securely to Cloudinary for ubiquitous access.
-4. **Instant Notification:** Pushes critical alerts via the Twilio WhatsApp API directly to emergency responders.
-5. **Centralized Command Center:** Provides operators with a React-based interactive dashboard to monitor ongoing events, view live streams, and track historical data.
-
-## ✨ 6. Key Features
-
-- **Real-Time Accident Detection:** Processes multi-stream video inputs at 30+ FPS for instant anomaly detection.
-- **Deep Learning-Based Classification:** Utilizes PyTorch and YOLO architectures tuned specifically for complex road environments and vehicular collisions.
-- **Accident Evidence Capture:** Automatically isolates keyframes pre- and post-collision to provide comprehensive context.
-- **Cloudinary Image Upload:** Secure, scalable, and highly available CDN storage for incident imagery.
-- **Twilio WhatsApp Notifications:** Low-latency push notifications delivering the accident location, time, and image evidence directly to mobile devices.
-- **Database Event Logging:** Persistent storage using SQLite (adaptable to PostgreSQL) for comprehensive incident tracking and analytical querying.
-- **FastAPI Backend Services:** High-performance, asynchronous REST APIs facilitating communication between the AI inference engine and the frontend.
-- **React Dashboard:** Responsive, component-driven user interface for real-time surveillance monitoring and historical incident review.
-- **Dockerized Deployment:** Containerized microservices architecture ensuring consistent environments across development, testing, and production.
-- **Automated Emergency Alerting:** Zero human-in-the-loop requirement for initial dispatch notifications.
-
-## 🛠️ 7. Technology Stack
-
-| Domain | Technologies |
-| :--- | :--- |
-| **Artificial Intelligence** | PyTorch, Ultralytics YOLO, Computer Vision, Deep Learning |
-| **Data Processing** | OpenCV, NumPy, Pandas |
-| **Backend & APIs** | Python 3.10+, FastAPI, Uvicorn, SQLite |
-| **Frontend UI** | React.js, JavaScript, HTML5, Vanilla CSS / Tailwind CSS |
-| **Cloud & APIs** | Cloudinary (CDN), Twilio (WhatsApp API) |
-| **DevOps & Infrastructure** | Docker, Docker Compose, Git, GitHub |
-
-## 🏗️ 8. System Architecture
-
-The architecture is designed using a microservices approach to ensure scalability and fault tolerance. The **Video Processing Pipeline** operates asynchronously from the **API Gateway** to ensure that high-load inference does not block web client requests. An event-driven mechanism handles the post-detection workflow (image upload, DB write, notification), decoupling the intensive I/O operations from the critical real-time detection loop.
-
-## 📐 9. Architecture Diagrams
-
-### System Architecture Diagram
 ```mermaid
 graph TD
-    subgraph "Edge / Inference Node"
-        C[CCTV Cameras] -->|RTSP / MP4| VPP[Video Processing Pipeline]
-        VPP -->|Frames| YOLO[YOLO Accident Detection Model]
+    subgraph "Frontend (React 19 + Vite)"
+        UI[AI Road Guard 10-Workspace UI]
+        HUD[Canvas Bounding-Box Overlay]
     end
 
-    subgraph "Backend Services (FastAPI)"
-        YOLO -->|Detection Event| AVE[Accident Verification Engine]
-        AVE -->|Trigger| SCM[Screenshot Capture Module]
-        SCM -->|Image Payload| CUS[Cloudinary Upload Service]
-        SCM -->|Metadata| DB[(SQLite Database)]
-        CUS -->|Image URL| TAS[Twilio Alert Service]
-        AVE -->|WebSocket/REST| API[REST APIs]
+    subgraph "Backend (FastAPI + Thread-Safe SQLite)"
+        API[REST & Media Endpoints]
+        YOLO1[Custom Model: weights/best.pt]
+        YOLO2[Vehicle Detector: yolov8n.pt]
+        CV[OpenCV Frame Sampler]
+        PDF[ReportLab PDF Generator]
+        DB[(SQLite: backend/accidents.db)]
     end
 
-    subgraph "External Cloud Services"
-        CUS -->|Upload| Cloudinary[Cloudinary CDN]
-        TAS -->|API Call| Twilio[Twilio Platform]
-        Twilio -->|WhatsApp Alert| Responders[Emergency Responders]
+    subgraph "Optional External Services"
+        CLD[Cloudinary CDN]
+        TWL[Twilio WhatsApp API]
     end
 
-    subgraph "Client Side"
-        API -->|JSON / Streams| React[React Monitoring Dashboard]
-    end
+    UI -->|REST / FormData| API
+    HUD -->|Frame JPEG| API
+    API --> YOLO1
+    API --> YOLO2
+    API --> CV
+    API --> PDF
+    API <--> DB
+    API -->|Opt-in on Accident| CLD
+    CLD -->|Secure Media URL| TWL
 ```
 
-### Data Flow Diagram
-```mermaid
-sequenceDiagram
-    participant Camera
-    participant AI_Model
-    participant Backend
-    participant Cloudinary
-    participant Twilio
-    participant Dashboard
+---
 
-    Camera->>AI_Model: Stream Video Frames
-    AI_Model->>AI_Model: Perform Inference
-    alt Accident Detected
-        AI_Model->>Backend: Send Alert Event + Frame
-        Backend->>Cloudinary: Upload Frame
-        Cloudinary-->>Backend: Return Image URL
-        Backend->>Backend: Log to Database
-        Backend->>Twilio: Send Msg (Details + URL)
-        Twilio->>Emergency_Response: Deliver WhatsApp Alert
-        Backend->>Dashboard: Push Real-Time Update
-    end
+## Technology Stack
+
+| Layer | Technologies |
+| :--- | :--- |
+| **AI & Computer Vision** | PyTorch, Ultralytics YOLOv8 (`weights/best.pt`, `yolov8n.pt`), OpenCV |
+| **Backend & APIs** | Python 3.10+, FastAPI, Uvicorn, SQLite (`accidents.db`), ReportLab |
+| **Frontend UI** | React 19, Vite 8, Recharts, Framer Motion, React Icons, Custom CSS Design System |
+| **Cloud & Alerts (Optional)** | Cloudinary SDK, Twilio WhatsApp REST API |
+
+---
+
+## Backend API Endpoints
+
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `GET` | `/` | Service health and product metadata |
+| `POST` | `/upload-video` | Run YOLOv8 inference on uploaded video/image, capture frame, detect vehicles, generate PDF, optionally send alert, and log to SQLite |
+| `GET` | `/dashboard-stats` | Live KPI aggregates and latest incident record from SQLite |
+| `GET` | `/api/system-health` | Live status of FastAPI, YOLOv8 models, SQLite, Cloudinary, and Twilio config |
+| `GET` | `/api/incidents` | Searchable, filterable, sortable incident list |
+| `GET` | `/api/incidents/{id}` | Single incident detail and video metadata |
+| `GET` | `/api/analytics` | Aggregated vehicle appearances, daily timeline, confidence distribution, and alert counts |
+| `GET` | `/api/videos` | Playable stored surveillance videos in `backend/uploads/` |
+| `GET` | `/api/video-analytics/{id}` | Sampled OpenCV + YOLOv8 frame-level timeline for a stored video |
+| `POST` | `/api/detect-frame` | Real-time single-frame bounding-box detection (`yolov8n.pt` + `best.pt`) |
+| `GET` | `/api/model-info` | Live model metadata, runtime device, measured DB stats, and documented training benchmarks |
+| `GET` | `/api/reports/summary-pdf` | Generates and streams a live ReportLab system summary PDF |
+| `GET` | `/media/{screenshots,reports,uploads,runs}/...` | Serves stored evidence frames, PDFs, uploaded videos, and annotated YOLO outputs |
+
+---
+
+## Local Setup & Running
+
+### Prerequisites
+- Python 3.10+
+- Node.js 18+
+
+### 1. Environment Variables (Optional for Alerts)
+Copy `.env.example` to `.env` if you want Cloudinary + Twilio WhatsApp alerts enabled:
+```bash
+cp .env.example .env
 ```
+If credentials are omitted, YOLOv8 inference, PDF reporting, and incident logging continue working normally and alerts are safely skipped.
 
-### Deployment Diagram
-```mermaid
-graph LR
-    subgraph "Host Machine / Cloud VM"
-        subgraph "Docker Network"
-            Frontend[React Frontend Container]
-            Backend[FastAPI + YOLO Container]
-            DB[(Volume: SQLite DB)]
-        end
-    end
-    
-    User[Web Browser] -->|HTTP:3000| Frontend
-    Frontend -->|HTTP:8000| Backend
-    Backend -->|Read/Write| DB
-    Backend -->|HTTPS| External[Cloudinary & Twilio APIs]
+### 2. Start the FastAPI Backend
+```bash
+cd backend
+pip install -r requirements.txt
+python3 -m uvicorn main:app --host 127.0.0.1 --port 8000
 ```
+*(If port `8000` is occupied on your machine, start on another port such as `8001` and set `VITE_API_URL=http://127.0.0.1:8001` for the frontend or update the endpoint in **Settings**.)*
 
-## 🔄 10. Project Workflow
+### 3. Start the Frontend
+```bash
+cd frontend
+npm install
+npm run dev
+```
+Open `http://127.0.0.1:5173/` (or build for production with `npm run build`).
 
-1. **Video Ingestion:** Live feeds or recorded videos are read using OpenCV.
-2. **Frame Extraction:** Video is sampled at designated intervals to optimize computational load.
-3. **Inference:** Frames are passed through the PyTorch-based YOLO model.
-4. **Classification & Bounding:** The model classifies if an accident is present and generates bounding boxes.
-5. **Thresholding:** Confidence scores are evaluated against a predefined threshold to minimize false positives.
-6. **Action Trigger:** Upon positive verification, the specific frame is saved locally.
-7. **Cloud Upload:** The frame is pushed to Cloudinary; a secure public URL is generated.
-8. **Logging:** Timestamp, severity, location, and the image URL are committed to the SQLite database.
-9. **Notification:** The backend formats a payload and triggers the Twilio API to send a WhatsApp message to predefined emergency contacts.
-10. **Dashboard Update:** The React frontend polls or receives WebSocket events to update the incident timeline and alert dispatchers.
+---
 
-## 🗄️ 11. Dataset Information
+## Testing & Verification
 
-The model was trained on a highly diverse, custom-curated dataset comprising CCTV footage, road surveillance data, and traffic monitoring videos under various weather and lighting conditions.
+- **Frontend Lint**: `cd frontend && npm run lint` (`0` errors, `0` warnings)
+- **Frontend Production Build**: `cd frontend && npm run build` (built cleanly with Vite 8)
+- **Backend Automated Tests**: `cd backend && python3 -m pytest -v tests/test_api.py` (`9 passed` covering health, stats, incidents, 404/400 validation, analytics, video analytics, frame inference, summary PDF, and `/upload-video` with Twilio disabled)
+- **End-to-End Browser Verification**: Automated Playwright verification across all 10 workspaces, desktop (`1440×900`) and mobile (`390×844`, `0px` horizontal overflow), real `.mp4` and `.jpg` uploads, live `<canvas>` YOLOv8 frame detection overlays, modal inspection, CSV export, and unreachable-backend error handling.
 
-| Split | Normal Images (No Accident) | Accident Images | Total |
+---
+
+## Dataset & Documented Training Reference
+
+The repository's training documentation records the following custom dataset split and validation reference metrics (from training configuration `custom_dataset/data.yaml` and prior evaluation):
+
+| Split | Normal Images | Accident Images | Total |
 | :--- | :--- | :--- | :--- |
 | **Training** | 4,494 | 4,577 | **9,071** |
 | **Validation** | 562 | 570 | **1,132** |
 | **Total** | **5,056** | **5,147** | **10,203** |
 
-*Note: Data augmentation techniques (rotation, scaling, contrast adjustment) were applied to ensure model robustness and generalizability.*
-
-## 🧠 12. Model Architecture
-
-The core detection engine is built upon the **YOLO (You Only Look Once)** architecture, specifically chosen for its superior balance between Mean Average Precision (mAP) and real-time inference speed (FPS). 
-- **Backbone:** Modified CSPDarknet53 for robust feature extraction at multiple scales.
-- **Neck:** PANet (Path Aggregation Network) to enhance feature fusion across bottom-up and top-down pathways.
-- **Head:** Decoupled detection heads predicting objectness, class probabilities, and bounding box coordinates simultaneously.
-- **Loss Function:** CIoU loss for accurate bounding box regression and Focal Loss to handle class imbalance.
-
-## 📂 13. Folder Structure
-
-<details>
-<summary>Click to expand folder structure</summary>
-
-```text
-AI_Accident_Detection/
-├── backend/
-│   ├── app/
-│   │   ├── api/             # FastAPI routes
-│   │   ├── core/            # Config, security, database setups
-│   │   ├── models/          # SQLAlchemy DB models
-│   │   ├── services/        # Twilio, Cloudinary logic
-│   │   └── utils/           # Inference pipeline & video processing
-│   ├── data/                # Sample videos & SQLite DB file
-│   ├── weights/             # Pre-trained YOLO models (.pt/.onnx)
-│   ├── train.py             # Model training script
-│   ├── requirements.txt     # Python dependencies
-│   └── Dockerfile           # Backend containerization
-├── frontend/
-│   ├── public/              # Static assets
-│   ├── src/
-│   │   ├── components/      # Reusable React components
-│   │   ├── pages/           # Dashboard, History, Settings
-│   │   ├── services/        # Axios API calls
-│   │   ├── App.jsx          # Main application entry
-│   │   └── index.css        # Global styling
-│   ├── package.json         # Node.js dependencies
-│   └── Dockerfile           # Frontend containerization
-├── docker-compose.yml       # Orchestration file
-├── .env.example             # Environment variables template
-└── README.md                # Project documentation
-```
-</details>
-
-## 🚀 14. Installation Guide
-
-### Prerequisites
-- Node.js (v16+)
-- Python (3.10+)
-- Docker & Docker Compose (optional but recommended)
-- Git
-
-### Clone the Repository
-```bash
-git clone https://github.com/pratikskanoj/AI-Accident-Detection.git
-cd AI-Accident-Detection
-```
-
-## 🔐 15. Environment Variables Setup
-
-Create a `.env` file in the root directory and configure the following credentials:
-
-```env
-# Twilio Configuration
-TWILIO_ACCOUNT_SID=your_account_sid_here
-TWILIO_AUTH_TOKEN=your_auth_token_here
-TWILIO_WHATSAPP_NUMBER=whatsapp:+14155238886
-TARGET_WHATSAPP_NUMBER=whatsapp:+1234567890
-
-# Cloudinary Configuration
-CLOUDINARY_CLOUD_NAME=your_cloud_name
-CLOUDINARY_API_KEY=your_api_key
-CLOUDINARY_API_SECRET=your_api_secret
-
-# Database
-DATABASE_URL=sqlite:///./accidents.db
-
-# Backend Config
-PORT=8000
-CORS_ORIGINS=http://localhost:3000
-```
-
-## 🐳 16. Docker Deployment
-
-The fastest way to deploy the application is using Docker Compose. This ensures all dependencies, including the Python environment and Node modules, are perfectly synced.
-
-```bash
-# Build and start all services in detached mode
-docker-compose up --build -d
-
-# Check logs
-docker-compose logs -f
-```
-
-The services will be available at:
-- **Frontend Dashboard:** `http://localhost:3000`
-- **Backend API:** `http://localhost:8000`
-- **Swagger Documentation:** `http://localhost:8000/docs`
-
-## 💻 17. Local Development Setup
-
-If you prefer to run the system natively without Docker:
-
-### Backend Setup
-```bash
-cd backend
-python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
-pip install -r requirements.txt
-
-# Run FastAPI server
-uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
-```
-
-### Frontend Setup
-```bash
-cd frontend
-npm install
-
-# Start React development server
-npm start
-```
-
-## 🔌 18. API Documentation
-
-FastAPI automatically generates interactive Swagger documentation. Once the backend is running, visit `http://localhost:8000/docs`.
-
-### Example Endpoints
-
-| Method | Endpoint | Description |
-| :--- | :--- | :--- |
-| `GET` | `/api/v1/health` | System health check |
-| `POST` | `/api/v1/analyze/stream` | Initialize video stream analysis |
-| `GET` | `/api/v1/incidents` | Fetch all logged accidents |
-| `GET` | `/api/v1/incidents/{id}` | Get specific incident details |
-
-### Example cURL Request
-
-```bash
-curl -X 'GET' \
-  'http://localhost:8000/api/v1/incidents' \
-  -H 'accept: application/json'
-```
-
-## 🏋️ 19. Model Training Pipeline
-
-To retrain the model on new data, use the provided training script. Ensure your dataset is formatted in YOLO format.
-
-```bash
-cd backend
-python train.py --data data/dataset.yaml --epochs 100 --batch-size 16 --weights yolov8n.pt
-```
-
-## ⚡ 20. Inference Pipeline
-
-The inference pipeline leverages OpenCV for reading frames and PyTorch for executing the forward pass. 
-- **Preprocessing:** Resize to 640x640, BGR to RGB conversion, normalization.
-- **Execution:** Model predicts bounding boxes and confidences.
-- **Postprocessing:** Non-Maximum Suppression (NMS) to eliminate overlapping boxes.
-
-## 📈 21. Performance Metrics
-
-- **Inference Speed:** ~15-20ms per frame on an NVIDIA RTX 3060 (Edge deployment capable).
-- **Precision:** 92.4%
-- **Recall:** 89.7%
-- **mAP@0.5:** 94.1%
-- **End-to-End Latency:** < 3 seconds from accident occurrence to WhatsApp message delivery.
-
-## 📊 22. Results & Evaluation
-
-The system demonstrates high robustness in various conditions including daylight, low light, and partial occlusion. False positives have been minimized to less than 2% during validation through strict confidence thresholding and temporal consistency checks across multiple consecutive frames.
-
-## 🖼️ 23. Screenshots
-
-*Note: Replace placeholders with actual application screenshots.*
-
-<p align="center">
-  <img src="screenshots/dashboard.png" alt="Live Monitoring Dashboard">
-  <br>
-  <em>Fig 1: React Dashboard showing live video stream and real-time detection overlay.</em>
-</p>
-
-<p align="center">
-  <img src="screenshots/detection.png" alt="AI Detection Results">
-  <br>
-  <em>Fig 2: AI inference results displaying confidence score and detected vehicles.</em>
-</p>
-
-<p align="center">
-  <img src="screenshots/whatsapp.png" alt="WhatsApp Alert" width="300">
-  <br>
-  <em>Fig 3: Automated WhatsApp emergency alert received on a mobile device.</em>
-</p>
-
-## 🔮 24. Future Enhancements
-
-- **Edge TPU Integration:** Optimize models for Google Coral or NVIDIA Jetson Nano for decentralized edge computing.
-- **License Plate Recognition (ANPR):** Automatically extract the license plates of vehicles involved in the collision.
-- **Severity Classification:** Train the model to categorize accidents (e.g., minor fender bender vs. severe collision).
-- **GPS Integration:** Bind camera nodes to specific geolocations to automatically dispatch coordinates to EMS.
-
-## 🛡️ 25. Security Considerations
-
-- **API Security:** Backend routes are protected. External APIs (Twilio, Cloudinary) use secure, environment-injected keys.
-- **Data Privacy:** Faces and license plates in uploaded evidence can be anonymized using a secondary redaction model before cloud storage.
-- **Rate Limiting:** Implemented on the Twilio notification service to prevent API spamming during a continuous event.
-
-## 🌐 26. Scalability Discussion
-
-The system is designed with horizontal scalability in mind. 
-- The FastAPI backend can be load-balanced across multiple workers using Gunicorn.
-- For massive camera deployments, the architecture easily transitions to a publish-subscribe model (e.g., Apache Kafka or RabbitMQ) where multiple inference nodes push events to a centralized message queue.
-
-## 🚑 27. Troubleshooting Guide
-
-**1. OpenCV cannot open video stream:**
-- Ensure the RTSP URL or video path is correct. Check camera network connectivity.
-
-**2. Twilio messages are not arriving:**
-- Verify that your sandbox is active and the `TARGET_WHATSAPP_NUMBER` has joined the Twilio Sandbox. Check exact string formatting (`whatsapp:+1...`).
-
-**3. Docker container exits with status 137 (OOM):**
-- The inference engine requires sufficient RAM. Increase Docker's memory allocation limits in Docker Desktop settings.
-
-## 🤝 28. Contributing Guidelines
-
-Contributions are what make the open source community such an amazing place to learn, inspire, and create. Any contributions you make are **greatly appreciated**.
-
-1. Fork the Project
-2. Create your Feature Branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your Changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the Branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
-
-## 📄 29. License
-
-Distributed under the MIT License. See `LICENSE` for more information.
-
-## 🙏 30. Acknowledgements
-
-- [Ultralytics YOLO](https://github.com/ultralytics/ultralytics) for the robust object detection framework.
-- [Cloudinary](https://cloudinary.com/) for seamless media management.
-- [Twilio](https://www.twilio.com/) for reliable communication APIs.
-- The open-source datasets and annotators who made the training data possible.
-
-## 📞 31. Contact Section
-
-For technical inquiries, business proposals, or collaboration opportunities, please reach out via the contact information provided in the Author section below.
+Documented evaluation benchmarks: **Precision:** `92.4%` · **Recall:** `89.7%` · **mAP@0.5:** `94.1%` · **Inference Speed:** `~15-20ms per frame on NVIDIA RTX 3060`.
 
 ---
 
-## 👨‍💻 32. Author Section
+## Screenshots
+
+| Command Center | Live Surveillance |
+| :---: | :---: |
+| <img src="docs/screenshots/01-command-center.png" alt="Command Center" width="100%"> | <img src="docs/screenshots/02-live-surveillance.png" alt="Live Surveillance" width="100%"> |
+
+| Accident Detection | Video Analytics |
+| :---: | :---: |
+| <img src="docs/screenshots/03-accident-detection.png" alt="Accident Detection" width="100%"> | <img src="docs/screenshots/04-video-analytics.png" alt="Video Analytics" width="100%"> |
+
+| Incident Management | Incident Detail Modal |
+| :---: | :---: |
+| <img src="docs/screenshots/05-incident-management.png" alt="Incident Management" width="100%"> | <img src="docs/screenshots/05b-incident-detail-modal.png" alt="Incident Detail Modal" width="100%"> |
+
+| Emergency Notifications | Traffic Intelligence |
+| :---: | :---: |
+| <img src="docs/screenshots/05c-emergency-notifications.png" alt="Emergency Notifications" width="100%"> | <img src="docs/screenshots/06-traffic-intelligence.png" alt="Traffic Intelligence" width="100%"> |
+
+| Evidence Archive | Reports & Analytics |
+| :---: | :---: |
+| <img src="docs/screenshots/07-evidence-archive.png" alt="Evidence Archive" width="100%"> | <img src="docs/screenshots/08-reports-analytics.png" alt="Reports & Analytics" width="100%"> |
+
+| Model Information | Settings & Diagnostics |
+| :---: | :---: |
+| <img src="docs/screenshots/09-model-information.png" alt="Model Information" width="100%"> | <img src="docs/screenshots/10-settings.png" alt="Settings" width="100%"> |
+
+<p align="center">
+  <img src="docs/screenshots/11-mobile-command-center.png" alt="Mobile Command Center" width="320">
+  <br>
+  <em>Responsive Mobile Command Center (390×844)</em>
+</p>
+
+---
+
+## License
+
+Distributed under the MIT License. See [LICENSE](LICENSE) for more information.
+
+## Author
 
 ### Pratik S Kanoj
 **Artificial Intelligence & Data Science Engineer**
-
-I am a passionate AI Engineer specializing in Machine Learning, Computer Vision, and full-stack integration. I build robust, production-ready AI systems that solve real-world problems. My expertise lies in taking complex Deep Learning architectures and deploying them into scalable, user-centric web applications.
-
-**Technical Expertise:**
-- **AI & Data Science:** Artificial Intelligence, Machine Learning, Deep Learning, Computer Vision, Generative AI, MLOps, Data Science.
-- **Backend & Cloud:** Python, FastAPI, Docker, RESTful APIs.
-- **Frontend:** React, JavaScript, HTML, CSS.
-
-**Connect with me:**
-- 💼 **LinkedIn:** [Pratik S Kanoj](https://www.linkedin.com/in/pratik-s-kanoj-a81432300/)
-- 🐙 **GitHub:** [github.com/PRATIKSK7](https://github.com/PRATIKSK7) 
-- ✉️ **Email:** [pratiksk0077@gmail.com](mailto:pratiksk0077@gmail.com)
-
-*If you found this project interesting or helpful, please consider giving it a ⭐ on GitHub!*
+- LinkedIn: [Pratik S Kanoj](https://www.linkedin.com/in/pratik-s-kanoj-a81432300/)
+- GitHub: [github.com/PRATIKSK7](https://github.com/PRATIKSK7)
+- Email: [pratiksk0077@gmail.com](mailto:pratiksk0077@gmail.com)
